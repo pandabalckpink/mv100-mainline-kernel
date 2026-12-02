@@ -1,0 +1,60 @@
+--- a/block/partitions/Kconfig
++++ b/block/partitions/Kconfig
+@@ -4,6 +4,13 @@
+ #
+ menu "Partition Types"
+ 
++config BLK_DEV_BLKDEVPARTS
++	bool "Hisilicon blkdevparts command line partition table"
++	help
++	  Say Y here to parse a partition layout handed over by the boot
++	  loader in the blkdevparts= command line parameter, as used by
++	  HiSilicon STB boot loaders that write no partition table.
++
+ config PARTITION_ADVANCED
+ 	bool "Advanced partition selection"
+ 	help
+--- a/block/partitions/Makefile
++++ b/block/partitions/Makefile
+@@ -9,6 +9,7 @@
+ obj-$(CONFIG_ATARI_PARTITION) += atari.o
+ obj-$(CONFIG_AIX_PARTITION) += aix.o
+ obj-$(CONFIG_CMDLINE_PARTITION) += cmdline.o
++obj-$(CONFIG_BLK_DEV_BLKDEVPARTS) += blkdevparts.o
+ obj-$(CONFIG_MAC_PARTITION) += mac.o
+ obj-$(CONFIG_LDM_PARTITION) += ldm.o
+ obj-$(CONFIG_MSDOS_PARTITION) += msdos.o
+--- a/block/partitions/check.h
++++ b/block/partitions/check.h
+@@ -54,6 +54,7 @@
+ int amiga_partition(struct parsed_partitions *state);
+ int atari_partition(struct parsed_partitions *state);
+ int cmdline_partition(struct parsed_partitions *state);
++int blkdevparts_partition(struct parsed_partitions *state);
+ int efi_partition(struct parsed_partitions *state);
+ int ibm_partition(struct parsed_partitions *);
+ int karma_partition(struct parsed_partitions *state);
+--- a/block/partitions/core.c
++++ b/block/partitions/core.c
+@@ -87,6 +87,9 @@
+ #ifdef CONFIG_SYSV68_PARTITION
+ 	sysv68_partition,
+ #endif
++#ifdef CONFIG_BLK_DEV_BLKDEVPARTS
++	blkdevparts_partition,
++#endif
+ 	NULL
+ };
+ 
+--- a/arch/arm/boot/dts/hisilicon/Makefile
++++ b/arch/arm/boot/dts/hisilicon/Makefile
+@@ -7,7 +7,8 @@
+ 	hip04-d01.dtb
+ dtb-$(CONFIG_ARCH_HISI) += \
+ 	hi3519-demb.dtb \
+-	hi3798mv100-ec6108v9c.dtb
++	hi3798mv100-ec6108v9c.dtb \
++	hi3798mv100-hinas.dtb
+ dtb-$(CONFIG_ARCH_HIX5HD2) += \
+ 	hisi-x5hd2-dkb.dtb
+ dtb-$(CONFIG_ARCH_SD5203) += \

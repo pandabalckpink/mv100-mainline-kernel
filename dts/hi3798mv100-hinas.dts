@@ -1,0 +1,215 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+/*
+ * Generic Hi3798MV100 set-top box running the HiNas (ecoo) userspace.
+ *
+ * Only what is needed to boot and stay reachable: serial console, eMMC,
+ * Fast Ethernet, USB and the small SoC helpers.  Display, audio, video
+ * codecs and the GPU stay disabled.
+ */
+
+/dts-v1/;
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/thermal/thermal.h>
+#include "hi3798mv100.dtsi"
+
+/ {
+	model = "Hi3798MV100 (HiNas)";
+	compatible = "hisilicon,hi3798mv100";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x40000000>;
+	};
+
+	aliases {
+		serial0 = &uart0;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	thermal-zones {
+		soc-thermal {
+			polling-delay-passive = <250>;
+			polling-delay = <1000>;
+
+			thermal-sensors = <&tsensor>;
+
+			trips {
+				soc_alert: soc-alert {
+					temperature = <85000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+
+				soc_crit: soc-crit {
+					temperature = <115000>;
+					hysteresis = <5000>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&soc_alert>;
+					cooling-device = <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+				};
+			};
+		};
+	};
+};
+
+&timer1 {
+	status = "okay";
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&rng {
+	status = "okay";
+};
+
+&dmac {
+	status = "okay";
+};
+
+&i2c0 {
+	status = "okay";
+};
+
+&i2c1 {
+	status = "okay";
+};
+
+&i2c2 {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio2 {
+	status = "okay";
+};
+
+&gpio3 {
+	status = "okay";
+};
+
+&gpio4 {
+	status = "okay";
+};
+
+&gpio5 {
+	status = "okay";
+};
+
+&gpio6 {
+	status = "okay";
+};
+
+&emmc_data {
+	pinctrl-single,bias-pulldown = <
+		PINCTRL_PULLDOWN(0, 1, 0, 1)
+	>;
+	pinctrl-single,slew-rate = <
+		PINCTRL_SLEW_RATE(1, 1)
+	>;
+	pinctrl-single,drive-strength = <
+		PINCTRL_DRV_STRENGTH(6, 7)
+	>;
+};
+
+&emmc_detect {
+	pinctrl-single,bias-pulldown = <
+		PINCTRL_PULLDOWN(0, 1, 0, 1)
+	>;
+	pinctrl-single,slew-rate = <
+		PINCTRL_SLEW_RATE(1, 1)
+	>;
+	pinctrl-single,drive-strength = <
+		PINCTRL_DRV_STRENGTH(3, 3)
+	>;
+};
+
+&emmc_ccmd {
+	pinctrl-single,bias-pullup = <
+		PINCTRL_PULLUP(0, 1, 0, 1)
+	>;
+	pinctrl-single,slew-rate = <
+		PINCTRL_SLEW_RATE(1, 1)
+	>;
+	pinctrl-single,drive-strength = <
+		PINCTRL_DRV_STRENGTH(6, 7)
+	>;
+};
+
+&emmc_cclk_out {
+	pinctrl-single,bias-pulldown = <
+		PINCTRL_PULLDOWN(0, 1, 0, 1)
+	>;
+	pinctrl-single,slew-rate = <
+		PINCTRL_SLEW_RATE(1, 1)
+	>;
+	pinctrl-single,drive-strength = <
+		PINCTRL_DRV_STRENGTH(5, 7)
+	>;
+};
+
+&emmc_rst {
+	pinctrl-single,bias-pullup = <
+		PINCTRL_PULLUP(0, 1, 0, 1)
+	>;
+	pinctrl-single,slew-rate = <
+		PINCTRL_SLEW_RATE(1, 1)
+	>;
+	pinctrl-single,drive-strength = <
+		PINCTRL_DRV_STRENGTH(3, 3)
+	>;
+};
+
+&emmc {
+	bus-width = <8>;
+	fifo-depth = <256>;
+	clock-frequency = <100000000>;
+	cap-mmc-highspeed;
+	non-removable;
+	pinctrl-0 = <&emmc_data &emmc_detect &emmc_ccmd
+		     &emmc_cclk_out &emmc_rst>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&eth0 {
+	status = "okay";
+	/* the MAC the vendor tree pins in its own DTB */
+	mac-address = [00 11 22 33 44 55];
+};
+
+&usb2_phy1 {
+	status = "okay";
+};
+
+&usb2_phy2 {
+	status = "okay";
+};
+
+&ohci0 {
+	status = "okay";
+};
+
+&ehci0 {
+	status = "okay";
+};
+
+&ohci1 {
+	status = "okay";
+};
+
+&ehci1 {
+	status = "okay";
+};

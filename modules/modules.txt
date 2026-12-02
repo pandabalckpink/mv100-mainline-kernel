@@ -1,0 +1,33 @@
+# Modules installed on the running box (/lib/modules/7.4.0-rc5).
+# The direct-boot config builds every DT-referenced driver in; only these
+# are needed at runtime.  Built with:
+#   make ... net/netfilter/*.ko net/ipv4/netfilter/*.ko #            net/ipv6/netfilter/*.ko drivers/net/tun.ko #            drivers/block/zram/zram.ko
+#
+# networking / tailscale
+tun
+# swap
+zram
+# iptables legacy: connection tracking + NAT
+nf_conntrack
+nf_nat
+x_tables
+xt_tcpudp
+xt_TCPMSS
+xt_mark
+xt_conntrack
+xt_comment
+xt_REDIRECT
+xt_MASQUERADE
+nf_defrag_ipv4
+nf_defrag_ipv6
+ip_tables
+iptable_filter
+iptable_nat
+iptable_mangle
+ip6_tables
+ip6table_filter
+ip6table_nat
+ip6table_raw
+ip6table_mangle
+# optional, for future nftables use
+nf_tables
