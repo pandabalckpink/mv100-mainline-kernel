@@ -60,6 +60,11 @@
 	};
 };
 
+&wdt0 {
+	status = "okay";
+	timeout-sec = <60>;
+};
+
 &timer1 {
 	status = "okay";
 };

@@ -141,6 +141,35 @@ depmod -a 7.4.0-rc5
    改读 `/proc/device-tree/model`、`arch`、`/proc/sys/kernel/osrelease`、
    `thermal_zone0` 即可。
 
+## 看门狗（死机自动重启）
+
+板子上的 SP805 需要设备树里启用 `wdt0` 才会注册 `/dev/watchdog0`：
+
+```dts
+&wdt0 {
+	status = "okay";
+	timeout-sec = <60>;
+};
+```
+
+**不要**用 Debian 的 `watchdog` 包守护进程：它的默认配置里有 `ping = 1.1.1.1` 和
+`interface = eth0`，而这台机器的默认路由走 VPN 隧道，隧道一断就会触发重启，
+开机还是断的，形成重启循环。正确做法是让 systemd 自己喂狗：
+
+```ini
+# /etc/systemd/system.conf.d/watchdog.conf
+[Manager]
+RuntimeWatchdogSec=30
+RebootWatchdogSec=2min
+```
+
+这样内核 panic 或硬 hang 时 PID1 停止喂狗，硬件 60 秒内复位，无需 `panic=`
+参数。已验证：`echo c > /proc/sysrq-trigger` 触发 panic 后约 60–90 秒自动重启，
+重启后 `RuntimeWatchdogUSec=30s` 自动恢复。
+
+注意：写配置文件后要 `sync`——panic 测过一次因为只写进页缓存，掉电后文件变成
+0 字节。
+
 ## 硬件/启动链说明
 
 - 启动链：uboot（eMMC 前 1 MiB，p1）→ p6 里的 uImage → 内核挂载 p9
