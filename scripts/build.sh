@@ -16,6 +16,12 @@ JOBS="${JOBS:-$(nproc)}"
 CROSS="${CROSS:-arm-linux-gnueabihf-}"
 MAKE_ARGS=(ARCH=arm CROSS_COMPILE="$CROSS")
 
+# Neutral build identity: keeps the builder's username/hostname out of the
+# kernel version string that ends up in /proc/version.
+export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-hinas}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-mv100}"
+export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-$(date -u +%Y-%m-%d)}"
+
 msg() { printf '\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 
